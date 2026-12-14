@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.XIMG v10.5 — Тайлинг (Мобильная оптимизация)</title>
+<style>
+  :root {
+    --bg: #0f131a; --card: #171d26; --card-border: #252e3d;
+    --text: #e6edf3; --muted: #8b949e;
+    --primary: #2f81f7; --primary-hover: #388bfd;
+    --green: #238636; --green-hover: #2ea043;
+    --btn-bg: #21262d; --btn-border: #363b42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 16px 0; font-weight: 700; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .tab-btn { padding: 12px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--card); color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .dropzone { border: 2px dashed var(--card-border); border-radius: 12px; padding: 24px 16px; text-align: center; cursor: pointer; transition: 0.15s; margin-bottom: 14px; }
+  .dropzone:hover, .dropzone.drag { border-color: var(--primary); background: rgba(47, 129, 247, 0.06); }
+  .dropzone-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .dropzone-sub { font-size: 0.8rem; color: var(--muted); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .preset-btn { background: var(--btn-bg); border: 1px solid var(--btn-border); color: var(--text); padding: 7px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+  .preset-btn:hover { border-color: var(--primary); }
+  .preset-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .field { margin-bottom: 14px; }
+  .field label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  .field label span.val { color: var(--primary); font-weight: 700; }
+  select, input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text); font-size: 0.92rem; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; margin-bottom: 12px; }
+  .btn-primary { background: var(--primary); border: none; color: #fff; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-green { background: var(--green); border: none; color: #fff; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+  .btn-green:hover { background: var(--green-hover); }
+  .btn-green:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+  .btn-outline:hover { background: rgba(47, 129, 247, 0.1); }
+  .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .stat-val { font-size: 1.35rem; font-weight: 700; }
+  .stat-val.good { color: #3fb950; }
+  .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .preview-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .preview-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: #090c10; }
+  .hidden { display: none !important; }
+  .status-banner { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; background: rgba(56, 139, 253, 0.12); border: 1px solid rgba(56, 139, 253, 0.3); color: #79c0ff; }
+  .progress-bar { width: 100%; height: 6px; background: var(--btn-bg); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>.XIMG Кодек v10.5</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabEncode">Сжать картинку → .XIMG</button>
+    <button class="tab-btn" id="tabDecode">Открыть .XIMG → Экспорт</button>
+  </div>
+
+  <div id="encodeView">
+    <div class="card">
+      <div class="dropzone" id="dropEncode">
+        <div class="dropzone-title">Нажмите, перетащите фото или вставьте (Ctrl+V)</div>
+        <div class="dropzone-sub">Поддерживаются PNG, JPG, WebP</div>
+        <input type="file" id="fileInput" accept="image/*" class="hidden">
+      </div>
+
+      <div class="presets">
+        <button class="preset-btn" data-preset="lossless">Без потерь 1:1</button>
+        <button class="preset-btn active" data-preset="hd">Фото HD</button>
+        <button class="preset-btn" data-preset="balance">Баланс</button>
+        <button class="preset-btn" data-preset="max">Максимальное сжатие</button>
+        <button class="preset-btn" data-preset="extreme">Ультра-минимум</button>
+      </div>
+
+      <div class="field">
+        <label>Режим кодирования</label>
+        <select id="modeSelect">
+          <option value="dct" selected>Частотный DCT 8×8</option>
+          <option value="lossless">Строго без потерь (YCoCg-R + LOCO-I)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Цветовая субдискретизация</label>
+        <select id="chromaSelect">
+          <option value="420" selected>YCoCg 4:2:0</option>
+          <option value="444">YCoCg 4:4:4</option>
+        </select>
+      </div>
+
+      <div class="row-2 field">
+        <div><label>Ширина (px)</label><input type="number" id="widthInput" min="8" max="8192" value="896"></div>
+        <div><label>Высота (px)</label><input type="number" id="heightInput" min="8" max="8192" value="1080"></div>
+      </div>
+
+      <div class="field" id="qualityField">
+        <label>Качество деталей (SSIMU2) <span class="val" id="qualityVal">73</span></label>
+        <input type="range" id="qualityInput" min="1" max="100" value="73">
+      </div>
+
+      <div class="field" id="chromaScaleField">
+        <label>Сжатие цвета (Chroma) <span class="val" id="chromaScaleVal">1.4x</span></label>
+        <input type="range" id="chromaScaleInput" min="1.0" max="4.0" step="0.1" value="1.4">
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="recompressBtn">Пересжать</button>
+        <button class="btn-green" id="downloadXimgBtn" disabled>Скачать .XIMG</button>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="deblockCheck" checked>
+        <span>Мягкий деблокинг при декодировании</span>
+      </label>
+
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="status-banner hidden" id="statusBanner"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Исходный файл / PNG</div><div class="stat-val" id="origSizeVal">—</div><div class="stat-sub" id="origDimVal">—</div></div>
+      <div class="stat-card"><div class="stat-label">Ваш файл .XIMG v10.5</div><div class="stat-val good" id="ximgSizeVal">—</div><div class="stat-sub" id="ximgRatioVal">—</div></div>
+      <div class="stat-card"><div class="stat-label">Эталонный JPG (80%)</div><div class="stat-val" id="jpg80SizeVal">—</div><div class="stat-sub" id="jpg80DiffVal">—</div></div>
+      <div class="stat-card"><div class="stat-label">Минимальный JPG (q=1)</div><div class="stat-val" id="jpg1SizeVal">—</div><div class="stat-sub" id="jpg1DiffVal">—</div></div>
+    </div>
+
+    <div class="preview-card"><div class="preview-header"><span>Оригинал</span><span id="origInfoTag">—</span></div><canvas id="origCanvas"></canvas></div>
+    <div class="preview-card"><div class="preview-header"><span>Результат .XIMG</span><span id="resInfoTag">—</span></div><canvas id="resCanvas"></canvas></div>
+  </div>
+
+  <div id="decodeView" class="hidden">
+    <div class="card">
+      <div class="dropzone" id="dropDecode">
+        <div class="dropzone-title">Нажмите или перетащите файл .XIMG</div>
+        <div class="dropzone-sub">Декодирование и экспорт в стандартные форматы</div>
+        <input type="file" id="ximgFileInput" accept=".ximg" class="hidden">
+      </div>
+      
+      <div class="actions">
+        <button class="btn-outline" id="exportPngBtn" disabled>Скачать PNG</button>
+        <button class="btn-outline" id="exportJpgBtn" disabled>Скачать JPG</button>
+        <button class="btn-outline" id="exportWebpBtn" disabled>Скачать WebP</button>
+      </div>
+
+      <div class="status-banner hidden" id="decodeBanner"></div>
+    </div>
+    <div class="preview-card"><div class="preview-header"><span>Декодированное изображение</span><span id="decodeInfoTag">—</span></div><canvas id="decodeCanvas"></canvas></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. WEB WORKER CODE
+  // =========================================================================
+  const workerCode = `
+    async function compressBytes(u8) {
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const cs = new CompressionStream('deflate');
+          const writer = cs.writable.getWriter(); writer.write(u8); writer.close();
+          const reader = cs.readable.getReader();
+          const chunks = []; let total = 0;
+          while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); total += value.length; }
+          const res = new Uint8Array(total); let off = 0;
+          for (const c of chunks) { res.set(c, off); off += c.length; }
+          return res;
+        } catch (e) { return u8; }
+      }
+      return u8;
+    }
+
+    async function decompressBytes(u8) {
+      if (typeof DecompressionStream !== 'undefined') {
+        try {
+          const ds = new DecompressionStream('deflate');
+          const writer = ds.writable.getWriter(); writer.write(u8); writer.close();
+          const reader = ds.readable.getReader();
+          const chunks = []; let total = 0;
+          while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); total += value.length; }
+          const res = new Uint8Array(total); let off = 0;
+          for (const c of chunks) { res.set(c, off); off += c.length; }
+          return res;
+        } catch (e) { return u8; }
+      }
+      return u8;
+    }
+
+    function rgbToYCoCgR(r, g, b) {
+      const co = r - b; const t = b + (co >> 1); const cg = g - t; const y = t + (cg >> 1);
+      return [y, co, cg];
+    }
+    function yCoCgRToRgb(y, co, cg) {
+      const t = y - (cg >> 1); const g = cg + t; const b = t - (co >> 1); const r = b + co;
+      return [r < 0 ? 0 : (r > 255 ? 255 : r), g < 0 ? 0 : (g > 255 ? 255 : g), b < 0 ? 0 : (b > 255 ? 255 : b)];
+    }
+    function locoPredict(a, b, c) {
+      const minAB = a < b ? a : b, maxAB = a > b ? a : b;
+      if (c >= maxAB) return minAB; if (c <= minAB) return maxAB;
+      return a + b - c;
+    }
+    function zigZagEncode16(val) { return (val << 1) ^ (val >> 31); }
+    function zigZagDecode16(zz) { return (zz >>> 1) ^ -(zz & 1); }
+
+    const COS_TABLE = new Float64Array(64);
+    for (let u = 0; u < 8; u++) {
+      const au = u === 0 ? 0.3535533905932738 : 0.5;
+      for (let x = 0; x < 8; x++) COS_TABLE[u * 8 + x] = au * Math.cos(((2 * x + 1) * u * Math.PI) / 16);
+    }
+    function fdct8x8(block, out) {
+      const tmp = new Float64Array(64);
+      for (let r = 0; r < 8; r++) {
+        for (let u = 0; u < 8; u++) {
+          let sum = 0; for (let x = 0; x < 8; x++) sum += block[r*8+x] * COS_TABLE[u*8+x];
+          tmp[r*8+u] = sum;
+        }
+      }
+      for (let c = 0; c < 8; c++) {
+        for (let v = 0; v < 8; v++) {
+          let sum = 0; for (let y = 0; y < 8; y++) sum += tmp[y*8+c] * COS_TABLE[v*8+y];
+          out[v*8+c] = sum;
+        }
+      }
+    }
+    function idct8x8(coeff, out) {
+      const tmp = new Float64Array(64);
+      for (let r = 0; r < 8; r++) {
+        for (let x = 0; x < 8; x++) {
+          let sum = 0; for (let u = 0; u < 8; u++) sum += coeff[r*8+u] * COS_TABLE[u*8+x];
+          tmp[r*8+x] = sum;
+        }
+      }
+      for (let c = 0; c < 8; c++) {
+        for (let y = 0; y < 8; y++) {
+          let sum = 0; for (let v = 0; v < 8; v++) sum += tmp[v*8+c] * COS_TABLE[v*8+y];
+          out[y*8+c] = sum;
+        }
+      }
+    }
+
+    const ZIGZAG = new Uint8Array([0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63]);
+    const BASE_LUMA_Q = new Uint8Array([16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99]);
+    const BASE_CHROMA_Q = new Uint8Array([17,18,24,47,99,99,99,99,18,21,26,66,99,99,99,99,24,26,56,99,99,99,99,99,47,66,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99]);
+
+    function buildQuantTable(baseTable, quality, extraScale = 1.0) {
+      const q = Math.max(1, Math.min(100, quality));
+      let scale;
+      if (q === 100) scale = 0.08;
+      else if (q >= 50) scale = (100 - q) / 50;
+      else scale = 50 / q;
+      scale *= extraScale;
+      const out = new Float64Array(64);
+      for (let i = 0; i < 64; i++) {
+        let val = Math.round(baseTable[i] * scale);
+        if (val < 1) val = 1; if (val > 255) val = 255;
+        out[i] = val;
+      }
+      return out;
+    }
+
+    function deblockPlane(plane, pw, ph, q) {
+      const strength = Math.max(2, Math.min(24, (100 - q) * 0.25));
+      for (let y = 0; y < ph; y++) {
+        const row = y * pw;
+        for (let x = 8; x < pw; x += 8) {
+          if (x + 1 >= pw || x - 2 < 0) continue;
+          const p0 = plane[row + x - 1], q0 = plane[row + x];
+          const diff = q0 - p0;
+          if (Math.abs(diff) < strength) {
+            const delta = diff * 0.28;
+            plane[row + x - 1] += delta; plane[row + x] -= delta;
+            plane[row + x - 2] += delta * 0.4; plane[row + x + 1] -= delta * 0.4;
+          }
+        }
+      }
+      for (let y = 8; y < ph; y += 8) {
+        if (y + 1 >= ph || y - 2 < 0) continue;
+        for (let x = 0; x < pw; x++) {
+          const p0 = plane[(y - 1) * pw + x], q0 = plane[y * pw + x];
+          const diff = q0 - p0;
+          if (Math.abs(diff) < strength) {
+            const delta = diff * 0.28;
+            plane[(y - 1) * pw + x] += delta; plane[y * pw + x] -= delta;
+            plane[(y - 2) * pw + x] += delta * 0.4; plane[(y + 1) * pw + x] -= delta * 0.4;
+          }
+        }
+      }
+    }
+
+    async function encodeXIMG(imageData, options) {
+      const w = imageData.width, h = imageData.height;
+      const rgba = imageData.data;
+      const totalPixels = w * h;
+      let hasAlpha = false;
+      for (let i = 3; i < rgba.length; i += 4) { if (rgba[i] !== 255) { hasAlpha = true; break; } }
+
+      if (options.mode === 'lossless') {
+        const yPlane = new Int16Array(totalPixels), coPlane = new Int16Array(totalPixels), cgPlane = new Int16Array(totalPixels);
+        const aPlane = hasAlpha ? new Uint8Array(totalPixels) : null;
+        for (let i = 0; i < totalPixels; i++) {
+          const p = i * 4;
+          const [y, co, cg] = rgbToYCoCgR(rgba[p], rgba[p + 1], rgba[p + 2]);
+          yPlane[i] = y; coPlane[i] = co; cgPlane[i] = cg;
+          if (hasAlpha) aPlane[i] = rgba[p + 3];
+        }
+        const rawBuf = new Uint8Array(totalPixels * (hasAlpha ? 7 : 6));
+        let offset = 0;
+        function encodeChannelLOCO(plane) {
+          const loBytes = new Uint8Array(totalPixels), hiBytes = new Uint8Array(totalPixels);
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const idx = row + x;
+              const a = x > 0 ? plane[idx - 1] : 0, b = y > 0 ? plane[idx - w] : 0, c = (x > 0 && y > 0) ? plane[idx - w - 1] : 0;
+              const err = plane[idx] - locoPredict(a, b, c);
+              const zz = zigZagEncode16(err);
+              loBytes[idx] = zz & 0xFF; hiBytes[idx] = (zz >>> 8) & 0xFF;
+            }
+          }
+          rawBuf.set(loBytes, offset); offset += totalPixels;
+          rawBuf.set(hiBytes, offset); offset += totalPixels;
+        }
+        encodeChannelLOCO(yPlane); encodeChannelLOCO(coPlane); encodeChannelLOCO(cgPlane);
+        if (hasAlpha) {
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const idx = row + x;
+              const a = x > 0 ? aPlane[idx - 1] : 0, b = y > 0 ? aPlane[idx - w] : 0, c = (x > 0 && y > 0) ? aPlane[idx - w - 1] : 0;
+              rawBuf[offset++] = (aPlane[idx] - locoPredict(a, b, c)) & 0xFF;
+            }
+          }
+        }
+        const compressed = await compressBytes(rawBuf);
+        const out = new Uint8Array(16 + compressed.length);
+        const dv = new DataView(out.buffer);
+        out[0] = 88; out[1] = 73; out[2] = 77; out[3] = 71; out[4] = 84; out[5] = 0; out[6] = hasAlpha ? 1 : 0; out[7] = 0;
+        dv.setUint32(8, w, true); dv.setUint32(12, h, true);
+        out.set(compressed, 16);
+        return out;
+      }
+
+      const quality = options.quality, is420 = options.chroma === '420', chromaScale = options.chromaScale;
+      const yFull = new Float64Array(totalPixels), coFull = new Float64Array(totalPixels), cgFull = new Float64Array(totalPixels);
+      for (let i = 0; i < totalPixels; i++) {
+        const p = i * 4, r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+        yFull[i] = 0.299 * r + 0.587 * g + 0.114 * b - 128.0;
+        coFull[i] = -0.168736 * r - 0.331264 * g + 0.5 * b;
+        cgFull[i] = 0.5 * r - 0.418688 * g - 0.081312 * b;
+      }
+      let cw = w, ch = h, cbPlane = coFull, crPlane = cgFull;
+      if (is420) {
+        cw = Math.ceil(w / 2); ch = Math.ceil(h / 2);
+        cbPlane = new Float64Array(cw * ch); crPlane = new Float64Array(cw * ch);
+        for (let cy = 0; cy < ch; cy++) {
+          const y0 = cy * 2, y1 = Math.min(y0 + 1, h - 1);
+          for (let cx = 0; cx < cw; cx++) {
+            const x0 = cx * 2, x1 = Math.min(x0 + 1, w - 1);
+            const i00 = y0*w+x0, i01 = y0*w+x1, i10 = y1*w+x0, i11 = y1*w+x1;
+            cbPlane[cy*cw+cx] = (coFull[i00] + coFull[i01] + coFull[i10] + coFull[i11]) * 0.25;
+            crPlane[cy*cw+cx] = (cgFull[i00] + cgFull[i01] + cgFull[i10] + cgFull[i11]) * 0.25;
+          }
+        }
+      }
+      const qLuma = buildQuantTable(BASE_LUMA_Q, quality, 1.0);
+      const qChroma = buildQuantTable(BASE_CHROMA_Q, quality, chromaScale);
+      const deadzoneFactor = quality >= 95 ? 0.0 : (100 - quality) / 220.0;
+
+      function encodePlaneDCT(plane, pw, ph, qTable) {
+        const bxCount = Math.ceil(pw / 8), byCount = Math.ceil(ph / 8);
+        const numBlocks = bxCount * byCount;
+        const bands = new Int16Array(64 * numBlocks);
+        const block = new Float64Array(64), dct = new Float64Array(64);
+        let prevDC = 0, bIdx = 0;
+        for (let by = 0; by < byCount; by++) {
+          for (let bx = 0; bx < bxCount; bx++) {
+            for (let y = 0; y < 8; y++) {
+              const sy = Math.min(by * 8 + y, ph - 1), row = sy * pw, dstRow = y * 8;
+              for (let x = 0; x < 8; x++) block[dstRow + x] = plane[row + Math.min(bx * 8 + x, pw - 1)];
+            }
+            fdct8x8(block, dct);
+            for (let k = 0; k < 64; k++) {
+              const zIdx = ZIGZAG[k], qStep = qTable[zIdx], rawVal = dct[zIdx] / qStep;
+              let qVal;
+              if (k === 0) { qVal = Math.round(rawVal); bands[bIdx] = qVal - prevDC; prevDC = qVal; }
+              else {
+                if (quality <= 2) qVal = 0;
+                else { const absVal = Math.abs(rawVal); qVal = absVal < (0.5 + deadzoneFactor) ? 0 : Math.round(rawVal); }
+                bands[k * numBlocks + bIdx] = qVal;
+              }
+            }
+            bIdx++;
+          }
+        }
+        const totalCoeffs = bands.length;
+        const outBytes = new Uint8Array(totalCoeffs * 2);
+        for (let i = 0; i < totalCoeffs; i++) {
+          const zz = zigZagEncode16(bands[i]);
+          outBytes[i] = zz & 0xFF; outBytes[totalCoeffs + i] = (zz >>> 8) & 0xFF;
+        }
+        return outBytes;
+      }
+
+      const yEncoded = encodePlaneDCT(yFull, w, h, qLuma);
+      const cbEncoded = encodePlaneDCT(cbPlane, cw, ch, qChroma);
+      const crEncoded = encodePlaneDCT(crPlane, cw, ch, qChroma);
+      const combined = new Uint8Array(yEncoded.length + cbEncoded.length + crEncoded.length);
+      combined.set(yEncoded, 0); combined.set(cbEncoded, yEncoded.length); combined.set(crEncoded, yEncoded.length + cbEncoded.length);
+      const compressed = await compressBytes(combined);
+      const out = new Uint8Array(20 + compressed.length);
+      const dv = new DataView(out.buffer);
+      out[0] = 88; out[1] = 73; out[2] = 77; out[3] = 71; out[4] = 84; out[5] = 1; out[6] = is420 ? 0 : 1; out[7] = quality;
+      dv.setUint32(8, w, true); dv.setUint32(12, h, true);
+      dv.setUint16(16, Math.round(chromaScale * 10), true); dv.setUint16(18, 0, true);
+      out.set(compressed, 20);
+      return out;
+    }
+
+    async function decodeXIMG(ximgBytes, applyDeblock = true) {
+      const dv = new DataView(ximgBytes.buffer, ximgBytes.byteOffset, ximgBytes.byteLength);
+      const mode = ximgBytes[5], w = dv.getUint32(8, true), h = dv.getUint32(12, true);
+      const totalPixels = w * h;
+      const rgba = new Uint8ClampedArray(totalPixels * 4);
+
+      if (mode === 0) {
+        const hasAlpha = ximgBytes[6] === 1;
+        const rawBuf = await decompressBytes(ximgBytes.subarray(16));
+        let offset = 0;
+        function decodeChannelLOCO() {
+          const loBytes = rawBuf.subarray(offset, offset + totalPixels); offset += totalPixels;
+          const hiBytes = rawBuf.subarray(offset, offset + totalPixels); offset += totalPixels;
+          const plane = new Int16Array(totalPixels);
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const idx = row + x;
+              const zz = loBytes[idx] | (hiBytes[idx] << 8);
+              const err = zigZagDecode16(zz);
+              const a = x > 0 ? plane[idx - 1] : 0, b = y > 0 ? plane[idx - w] : 0, c = (x > 0 && y > 0) ? plane[idx - w - 1] : 0;
+              plane[idx] = locoPredict(a, b, c) + err;
+            }
+          }
+          return plane;
+        }
+        const yPlane = decodeChannelLOCO(), coPlane = decodeChannelLOCO(), cgPlane = decodeChannelLOCO();
+        const aPlane = hasAlpha ? new Uint8Array(totalPixels) : null;
+        if (hasAlpha) {
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const idx = row + x;
+              const a = x > 0 ? aPlane[idx - 1] : 0, b = y > 0 ? aPlane[idx - w] : 0, c = (x > 0 && y > 0) ? aPlane[idx - w - 1] : 0;
+              aPlane[idx] = (locoPredict(a, b, c) + rawBuf[offset++]) & 0xFF;
+            }
+          }
+        }
+        for (let i = 0; i < totalPixels; i++) {
+          const [r, g, b] = yCoCgRToRgb(yPlane[i], coPlane[i], cgPlane[i]);
+          const p = i * 4;
+          rgba[p] = r; rgba[p + 1] = g; rgba[p + 2] = b; rgba[p + 3] = hasAlpha ? aPlane[i] : 255;
+        }
+        return { imageData: new ImageData(rgba, w, h), info: "Режим: 1:1 Без потерь (YCoCg-R)" };
+      }
+
+      const is420 = ximgBytes[6] === 0, quality = ximgBytes[7], chromaScale = dv.getUint16(16, true) / 10.0;
+      const combined = await decompressBytes(ximgBytes.subarray(20));
+      const cw = is420 ? Math.ceil(w / 2) : w, ch = is420 ? Math.ceil(h / 2) : h;
+      const qLuma = buildQuantTable(BASE_LUMA_Q, quality, 1.0), qChroma = buildQuantTable(BASE_CHROMA_Q, quality, chromaScale);
+      let offset = 0;
+
+      function decodePlaneDCT(pw, ph, qTable) {
+        const bxCount = Math.ceil(pw / 8), byCount = Math.ceil(ph / 8);
+        const numBlocks = bxCount * byCount, totalCoeffs = 64 * numBlocks;
+        const bands = new Int16Array(totalCoeffs);
+        for (let i = 0; i < totalCoeffs; i++) {
+          const zz = combined[offset + i] | (combined[offset + totalCoeffs + i] << 8);
+          bands[i] = zigZagDecode16(zz);
+        }
+        offset += totalCoeffs * 2;
+        const plane = new Float64Array(pw * ph);
+        const coeff = new Float64Array(64), block = new Float64Array(64);
+        let prevDC = 0, bIdx = 0;
+        for (let by = 0; by < byCount; by++) {
+          for (let bx = 0; bx < bxCount; bx++) {
+            for (let k = 0; k < 64; k++) {
+              const zIdx = ZIGZAG[k]; let qVal = bands[k * numBlocks + bIdx];
+              if (k === 0) { qVal += prevDC; prevDC = qVal; }
+              coeff[zIdx] = qVal * qTable[zIdx];
+            }
+            idct8x8(coeff, block);
+            for (let y = 0; y < 8; y++) {
+              const py = by * 8 + y; if (py >= ph) break;
+              const dstRow = py * pw, srcRow = y * 8;
+              for (let x = 0; x < 8; x++) {
+                const px = bx * 8 + x; if (px >= pw) break;
+                plane[dstRow + px] = block[srcRow + x];
+              }
+            }
+            bIdx++;
+          }
+        }
+        if (applyDeblock && quality < 95) deblockPlane(plane, pw, ph, quality);
+        return plane;
+      }
+
+      const yFull = decodePlaneDCT(w, h, qLuma), cbPlane = decodePlaneDCT(cw, ch, qChroma), crPlane = decodePlaneDCT(cw, ch, qChroma);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const idx = row + x, Y = yFull[idx] + 128.0;
+          let Cb, Cr;
+          if (is420) {
+            const fx = Math.max(0, Math.min(cw - 1, (x - 0.5) * 0.5)), fy = Math.max(0, Math.min(ch - 1, (y - 0.5) * 0.5));
+            const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(cw - 1, x0 + 1), y1 = Math.min(ch - 1, y0 + 1);
+            const wx = fx - x0, wy = fy - y0;
+            const w00 = (1 - wx) * (1 - wy), w10 = wx * (1 - wy), w01 = (1 - wx) * wy, w11 = wx * wy;
+            Cb = cbPlane[y0*cw+x0]*w00 + cbPlane[y0*cw+x1]*w10 + cbPlane[y1*cw+x0]*w01 + cbPlane[y1*cw+x1]*w11;
+            Cr = crPlane[y0*cw+x0]*w00 + crPlane[y0*cw+x1]*w10 + crPlane[y1*cw+x0]*w01 + crPlane[y1*cw+x1]*w11;
+          } else { Cb = cbPlane[idx]; Cr = crPlane[idx]; }
+          const p = idx * 4;
+          rgba[p] = Y + 1.402 * Cr; rgba[p + 1] = Y - 0.344136 * Cb - 0.714136 * Cr; rgba[p + 2] = Y + 1.772 * Cb; rgba[p + 3] = 255;
+        }
+      }
+      return { imageData: new ImageData(rgba, w, h), info: "Режим: DCT 8×8 (q=" + quality + ")" };
+    }
+
+    self.onmessage = async (e) => {
+      const { id, type, data, opts } = e.data;
+      try {
+        if (type === 'encode') {
+          const res = await encodeXIMG(data, opts);
+          self.postMessage({ id, type: 'encoded', data: res, size: res.length });
+        } else if (type === 'decode') {
+          const res = await decodeXIMG(data, e.data.deblock);
+          self.postMessage({ id, type: 'decoded', imageData: res.imageData, info: res.info });
+        }
+      } catch (err) {
+        self.postMessage({ id, type: 'error', error: err.message });
+      }
+    };
+  `;
+
+  const workerBlob = new Blob([workerCode], { type: 'application/javascript' });
+  const workerUrl = URL.createObjectURL(workerBlob);
+
+  const W_COUNT = Math.min(4, navigator.hardwareConcurrency || 4);
+  const workers = [];
+  const queue = [];
+  let taskId = 0;
+
+  for (let i = 0; i < W_COUNT; i++) {
+    const w = new Worker(workerUrl);
+    w.onmessage = (e) => {
+      const { id, type, data, size, imageData, info, error } = e.data;
+      const wk = workers.find(x => x.current && x.current.id === id);
+      if (!wk) return;
+      const task = wk.current;
+      wk.current = null;
+      wk.busy = false;
+
+      if (type === 'error') task.reject(new Error(error));
+      else task.resolve({ data, size, imageData, info });
+
+      if (queue.length > 0) dispatch(queue.shift());
+    };
+    w.onerror = (err) => console.error('Worker error:', err);
+    w.busy = false;
+    w.current = null;
+    workers.push(w);
+  }
+
+  function dispatch(task) {
+    const w = workers.find(x => !x.busy);
+    if (w) {
+      w.busy = true;
+      w.current = task;
+      w.postMessage({ id: task.id, type: task.type, data: task.data, opts: task.opts, deblock: task.deblock });
+    } else {
+      queue.push(task);
+    }
+  }
+
+  function runTask(type, data, opts, deblock = true) {
+    return new Promise((resolve, reject) => {
+      dispatch({ id: ++taskId, type, data, opts, deblock, resolve, reject });
+    });
+  }
+
+  // =========================================================================
+  // 2. UI ЛОГИКА
+  // =========================================================================
+  let sourceImage = null;
+  let origFileSize = 0;
+  let lastXimgBytes = null;
+  let lastDecodedImageData = null;
+  const $ = id => document.getElementById(id);
+  const fmtKB = (bytes) => (bytes / 1024).toFixed(2) + ' КБ';
+
+  $('tabEncode').onclick = () => { $('tabEncode').classList.add('active'); $('tabDecode').classList.remove('active'); $('encodeView').classList.remove('hidden'); $('decodeView').classList.add('hidden'); };
+  $('tabDecode').onclick = () => { $('tabDecode').classList.add('active'); $('tabEncode').classList.remove('active'); $('decodeView').classList.remove('hidden'); $('encodeView').classList.add('hidden'); };
+
+  const PRESETS = {
+    lossless: { mode: 'lossless', chroma: '444', quality: 100, chromaScale: 1.0 },
+    hd: { mode: 'dct', chroma: '420', quality: 73, chromaScale: 1.4 },
+    balance: { mode: 'dct', chroma: '420', quality: 58, chromaScale: 1.8 },
+    max: { mode: 'dct', chroma: '420', quality: 35, chromaScale: 2.5 },
+    extreme: { mode: 'dct', chroma: '420', quality: 1, chromaScale: 4.0 }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = PRESETS[btn.dataset.preset];
+      $('modeSelect').value = p.mode; $('chromaSelect').value = p.chroma;
+      $('qualityInput').value = p.quality; $('qualityVal').textContent = p.quality;
+      $('chromaScaleInput').value = p.chromaScale; $('chromaScaleVal').textContent = p.chromaScale.toFixed(1) + 'x';
+      updateFieldVisibility();
+      if (sourceImage) runCompression();
+    };
+  });
+
+  function updateFieldVisibility() {
+    const isDCT = $('modeSelect').value === 'dct';
+    $('qualityField').classList.toggle('hidden', !isDCT);
+    $('chromaScaleField').classList.toggle('hidden', !isDCT);
+  }
+
+  $('modeSelect').onchange = () => { updateFieldVisibility(); if (sourceImage) runCompression(); };
+  $('chromaSelect').onchange = () => { if (sourceImage) runCompression(); };
+  $('qualityInput').oninput = () => $('qualityVal').textContent = $('qualityInput').value;
+  $('qualityInput').onchange = () => { if (sourceImage) runCompression(); };
+  $('chromaScaleInput').oninput = () => $('chromaScaleVal').textContent = parseFloat($('chromaScaleInput').value).toFixed(1) + 'x';
+  $('chromaScaleInput').onchange = () => { if (sourceImage) runCompression(); };
+  $('deblockCheck').onchange = () => { if (lastXimgBytes) renderDecodedPreview(); };
+  $('recompressBtn').onclick = () => { if (sourceImage) runCompression(); };
+
+  function handleImageFile(file) {
+    if (!file) return;
+    origFileSize = file.size;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      sourceImage = img;
+      $('widthInput').value = img.naturalWidth;
+      $('heightInput').value = img.naturalHeight;
+      runCompression();
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+
+  $('dropEncode').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = e => handleImageFile(e.target.files[0]);
+  $('dropEncode').ondragover = e => { e.preventDefault(); $('dropEncode').classList.add('drag'); };
+  $('dropEncode').ondragleave = () => $('dropEncode').classList.remove('drag');
+  $('dropEncode').ondrop = e => { e.preventDefault(); $('dropEncode').classList.remove('drag'); handleImageFile(e.dataTransfer.files[0]); };
+  window.addEventListener('paste', e => {
+    const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+    if (item) handleImageFile(item.getAsFile());
+  });
+
+  const canvasToBlobSize = (canvas, type, quality) => new Promise(res => canvas.toBlob(b => res(b ? b.size : 0), type, quality));
+
+  async function runCompression() {
+    if (!sourceImage) return;
+    const t0 = performance.now();
+    const w = Math.max(8, parseInt($('widthInput').value, 10) || sourceImage.naturalWidth);
+    const h = Math.max(8, parseInt($('heightInput').value, 10) || sourceImage.naturalHeight);
+
+    const origCanvas = $('origCanvas');
+    origCanvas.width = w; origCanvas.height = h;
+    const octx = origCanvas.getContext('2d');
+    octx.drawImage(sourceImage, 0, 0, w, h);
+    const imgData = octx.getImageData(0, 0, w, h);
+
+    $('origDimVal').textContent = `${w}×${h} пикселей`;
+    $('origInfoTag').textContent = `${w}×${h}`;
+
+    const pngSize = origFileSize > 0 && w === sourceImage.naturalWidth && h === sourceImage.naturalHeight ? origFileSize : await canvasToBlobSize(origCanvas, 'image/png');
+    const jpg80Size = await canvasToBlobSize(origCanvas, 'image/jpeg', 0.80);
+    const jpg1Size = await canvasToBlobSize(origCanvas, 'image/jpeg', 0.01);
+
+    $('origSizeVal').textContent = fmtKB(pngSize);
+    $('jpg80SizeVal').textContent = fmtKB(jpg80Size);
+    $('jpg1SizeVal').textContent = fmtKB(jpg1Size);
+
+    const opts = {
+      mode: $('modeSelect').value,
+      chroma: $('chromaSelect').value,
+      quality: parseInt($('qualityInput').value, 10),
+      chromaScale: parseFloat($('chromaScaleInput').value)
+    };
+
+    try {
+      const res = await runTask('encode', imgData, opts);
+      const dt = (performance.now() - t0).toFixed(1);
+      
+      lastXimgBytes = res.data;
+      const xSize = res.data.length;
+      
+      $('ximgSizeVal').textContent = fmtKB(xSize);
+      $('ximgRatioVal').textContent = `${(pngSize / xSize).toFixed(2)}x (${((xSize / pngSize) * 100).toFixed(1)}%) • за ${dt} мс`;
+      if (jpg80Size > 0) $('jpg80DiffVal').textContent = jpg80Size - xSize >= 0 ? `Легче на ${fmtKB(jpg80Size - xSize)}` : `JPG легче на ${fmtKB(xSize - jpg80Size)}`;
+      if (jpg1Size > 0) $('jpg1DiffVal').textContent = jpg1Size - xSize >= 0 ? `Легче на ${fmtKB(jpg1Size - xSize)}` : `JPG (q=1) легче на ${fmtKB(xSize - jpg1Size)}`;
+      
+      $('downloadXimgBtn').disabled = false;
+      await renderDecodedPreview(imgData);
+    } catch (err) {
+      console.error(err);
+      $('statusBanner').classList.remove('hidden');
+      $('statusBanner').textContent = 'Ошибка: ' + err.message;
+    }
+  }
+
+  async function renderDecodedPreview(origImgData = null) {
+    if (!lastXimgBytes) return;
+    try {
+      const res = await runTask('decode', lastXimgBytes, null, $('deblockCheck').checked);
+      lastDecodedImageData = res.imageData;
+      
+      const resCanvas = $('resCanvas');
+      resCanvas.width = res.imageData.width;
+      resCanvas.height = res.imageData.height;
+      resCanvas.getContext('2d').putImageData(res.imageData, 0, 0);
+      $('resInfoTag').textContent = res.info;
+
+      const banner = $('statusBanner');
+      if (origImgData && $('modeSelect').value === 'lossless') {
+        let maxDiff = 0;
+        for (let i = 0; i < origImgData.data.length; i++) {
+          const d = Math.abs(origImgData.data[i] - res.imageData.data[i]);
+          if (d > maxDiff) maxDiff = d;
+        }
+        banner.classList.remove('hidden');
+        banner.textContent = maxDiff === 0
+          ? 'Проверка 1:1 пройдена: 100% совпадение пикселей с оригиналом (0 ошибок).'
+          : `Внимание: максимальное отклонение пикселя = ${maxDiff}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  $('downloadXimgBtn').onclick = () => {
+    if (!lastXimgBytes) return;
+    const blob = new Blob([lastXimgBytes], { type: 'application/octet-stream' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'image_v10.5.ximg';
+    a.click();
+  };
+
+  async function handleXimgFile(file) {
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    const u8 = new Uint8Array(buf);
+    try {
+      const res = await runTask('decode', u8, null, $('deblockCheck').checked);
+      lastDecodedImageData = res.imageData;
+      
+      const dc = $('decodeCanvas');
+      dc.width = res.imageData.width;
+      dc.height = res.imageData.height;
+      dc.getContext('2d').putImageData(res.imageData, 0, 0);
+      
+      $('decodeInfoTag').textContent = `${res.imageData.width}×${res.imageData.height} • ${res.info}`;
+      
+      $('exportPngBtn').disabled = false;
+      $('exportJpgBtn').disabled = false;
+      $('exportWebpBtn').disabled = false;
+      
+      $('decodeBanner').classList.remove('hidden');
+      $('decodeBanner').textContent = `Файл ${file.name} (${fmtKB(file.size)}) успешно декодирован.`;
+    } catch (err) {
+      $('decodeBanner').classList.remove('hidden');
+      $('decodeBanner').textContent = 'Ошибка: ' + err.message;
+    }
+  }
+
+  $('dropDecode').onclick = () => $('ximgFileInput').click();
+  $('ximgFileInput').onchange = e => handleXimgFile(e.target.files[0]);
+  $('dropDecode').ondragover = e => { e.preventDefault(); $('dropDecode').classList.add('drag'); };
+  $('dropDecode').ondragleave = () => $('dropDecode').classList.remove('drag');
+  $('dropDecode').ondrop = e => { e.preventDefault(); $('dropDecode').classList.remove('drag'); handleXimgFile(e.dataTransfer.files[0]); };
+
+  // =========================================================================
+  // 3. ЭКСПОРТ В СТАНДАРТНЫЕ ФОРМАТЫ
+  // =========================================================================
+  function downloadCanvas(format, quality = 0.92) {
+    if (!lastDecodedImageData) return;
+    
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = lastDecodedImageData.width;
+    tempCanvas.height = lastDecodedImageData.height;
+    tempCanvas.getContext('2d').putImageData(lastDecodedImageData, 0, 0);
+    
+    const mime = format === 'png' ? 'image/png' : (format === 'jpg' ? 'image/jpeg' : 'image/webp');
+    const ext = format === 'jpg' ? 'jpg' : format;
+    
+    tempCanvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `decoded_ximg.${ext}`;
+      a.click();
+    }, mime, quality);
+  }
+
+  $('exportPngBtn').onclick = () => downloadCanvas('png');
+  $('exportJpgBtn').onclick = () => downloadCanvas('jpg', 0.92);
+  $('exportWebpBtn').onclick = () => downloadCanvas('webp', 0.92);
+})();
+</script>
+</body>
+</html>
